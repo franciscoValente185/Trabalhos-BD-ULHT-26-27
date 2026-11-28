@@ -81,3 +81,6 @@ WHERE model_year < (SELECT MAX(model_year) FROM production.products);
 
 SELECT * FROM production.discuntinued_products;
 
+DROP TABLE production.review_code;
+DROP TABLE production.vw_category_price_summary;
+DROP TABLE production.discuntinued_products;
