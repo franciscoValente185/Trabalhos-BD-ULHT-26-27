@@ -4,6 +4,8 @@
 -- Elementos: Carlos Lucas Pereira Raúl (a22608003); Francisco Valente (a22606683)
 -- =========================================================
 
+--Etapa 2 (Parte 1) - Criação do schema e das tabelas
+
 CREATE SCHEMA [SGD];
 
 CREATE TABLE [SGD].TIPO_DOCUMENTO (
@@ -140,7 +142,7 @@ CREATE TABLE [SGD].REGRA_ENCAMINHAMENTO (
 
     --Restrições
     
-    CONSTRAINT CK_REGRA_ENCAMINHAMENTO_ACAO CHECK (ACAO IN ('VALIDAR', 'CONHECIMENTO', 'NOTIFICAR')),
+    CONSTRAINT CK_REGRA_ENCAMINHAMENTO_ACAO CHECK (ACAO IN ('VALIDAR', 'CONHECIMENTO', 'NOTIFICAR'))
     
 );
 
@@ -185,13 +187,146 @@ CREATE TABLE [SGD].NOTIFICACAO (
     
     --Restrições
     
-    CONSTRAINT CK_NOTIFICACAO_MEIO CHECK (MEIO IN ('EMAIL', 'SMS')),
+    CONSTRAINT CK_NOTIFICACAO_MEIO CHECK (MEIO IN ('EMAIL', 'SMS'))
 );
 GO
 
 SELECT TABLE_SCHEMA, TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES
-WHERE TABLE_SCHEMA = 'SGD'
+WHERE TABLE_SCHEMA = 'SGD' 
 ORDER BY TABLE_NAME;
 GO
+
+--Etapa 2 (Parte 2) - Inserção de dados
+
+INSERT INTO [SGD].TIPO_DOCUMENTO 
+    (TIPO_ID) 
+    VALUES
+    ('FATURA'),
+    ('CERTIDAO'),
+    ('RELATORIO'),
+    ('REQUISICAO'),
+    ('MEMORANDO'),
+    ('CONTRATO'),
+    ('OFICIO'),
+    ('OUTRO');
+
+INSERT INTO [SGD].ESTADO
+    (ESTADO_ID, ORDEM)
+    VALUES
+    ('RECEBIDO', 1),
+    ('EM TRATAMENTO', 2),
+    ('VALIDADO', 3),
+    ('REJEITADO', 4),
+    ('NOTIFICADO', 5),
+    ('ARQUIVADO', 6);
+
+INSERT INTO [SGD].CANAL_ENTRADA
+    (CANAL_ID, NOME, SUPORTE_FISICO)
+    VALUES
+    (1, 'EMAIL', 0),
+    (2, 'PORTAL', 0),
+    (3, 'PRESENCIAL', 1);
+
+INSERT INTO [SGD].UNIDADE_ORGANICA
+    (UO_ID)
+    VALUES
+    ('DIRECAO'),
+    ('FINANCEIRO'),
+    ('RECURSOS HUMANOS'),
+    ('COMERCIAL'),
+    ('JURIDICO'),
+    ('MARKETING'),
+    ('LOGISTICA'),
+    ('TI');
+
+INSERT INTO [SGD].CANAL_ENTRADA
+    (CANAL_ID, NOME, SUPORTE_FISICO)
+    VALUES
+    (1, 'EMAIL', 0),
+    (2, 'PORTAL', 0),
+    (3, 'PRESENCIAL', 1);
+
+INSERT INTO [SGD].UTILIZADOR
+    (UTILIZADOR_ID, NOME, EMAIL, TELEMOVEL, UNIDADE_ORGANICA, SUPERIOR_ID)
+    VALUES
+    (1, 'Joao Martins', 'joao.martins@example.com', '910000001', 'DIRECAO', NULL),
+    (2, 'Ana Silva', 'ana.silva@example.com', '910000002', 'FINANCEIRO', 1),
+    (3, 'Pedro Costa', 'pedro.costa@example.com', '910000003', 'RECURSOS HUMANOS', 1),
+    (4, 'Maria Fernandes', 'maria.fernandes@example.com', '910000004', 'COMERCIAL', 2),
+    (5, 'Rui Oliveira', 'rui.oliveira@example.com', '910000005', 'JURIDICO', 2),
+    (6, 'Sofia Pereira', 'sofia.pereira@example.com', '910000006', 'LOGISTICA', 3),
+    (7, 'Tiago Santos', 'tiago.santos@example.com', '910000007', 'MARKETING', 3),
+    (8, 'Carla Rodrigues', 'carla.rodrigues@example.com', '910000008', 'TI', 1),
+    (9, 'Bruno Almeida', 'bruno.almeida@example.com', '910000009', 'FINANCEIRO', 2),
+    (10, 'Ines Martins', 'ines.martins@example.com', '910000010', 'RECURSOS HUMANOS', 3),
+    (11, 'Rita Lopes', 'rita.lopes@example.com', '910000011', 'COMERCIAL', 4),
+    (12, 'Diogo Fernandes', 'diogo.fernandes@example.com', '910000012', 'JURIDICO', 5),
+    (13, 'Marta Costa', 'marta.costa@example.com', '910000013', 'LOGISTICA', 6),
+    (14, 'Joao Silva', 'joao.silva@example.com', '910000014', 'MARKETING', 7),
+    (15, 'Carolina Oliveira', 'carolina.oliveira@example.com', '910000015', 'TI', 8);
+
+INSERT INTO [SGD].DOCUMENTO
+    (DOCUMENTO_ID, DESCRICAO, TIPO, CANAL_ID, ESTADO, UNIDADE_ORGANICA, REF_ARQUIVO_FISICO)
+    VALUES
+    (1, 'Fatura de fornecimento arquivada', 'FATURA', 1, 'ARQUIVADO', 'FINANCEIRO', NULL),
+    (2, 'Certidao de habilitacao arquivada', 'CERTIDAO', 2, 'ARQUIVADO', 'RECURSOS HUMANOS', NULL),
+    (3, 'Relatorio anual arquivado', 'RELATORIO', 2, 'ARQUIVADO', 'DIRECAO', NULL),
+    (4, 'Requisicao de material em tratamento', 'REQUISICAO', 3, 'EM TRATAMENTO', 'LOGISTICA', 'ARQ-2026-004'),
+    (5, 'Memorando sobre procedimentos internos', 'MEMORANDO', 1, 'EM TRATAMENTO', 'DIRECAO', NULL),
+    (6, 'Contrato de prestacao de servicos validado', 'CONTRATO', 3, 'VALIDADO', 'JURIDICO', 'ARQ-2026-006'),
+    (7, 'Oficio recebido de entidade externa', 'OFICIO', 3, 'REJEITADO', 'DIRECAO', 'ARQ-2026-007'),
+    (8, 'Documento de apoio administrativo', 'OUTRO', 1, 'NOTIFICADO', 'TI', NULL),
+    (9, 'Fatura de servicos de comunicacao', 'FATURA', 1, 'RECEBIDO', 'FINANCEIRO', NULL),
+    (10, 'Certidao de regularidade fiscal', 'CERTIDAO', 2, 'VALIDADO', 'FINANCEIRO', NULL),
+    (11, 'Relatorio de auditoria interna', 'RELATORIO', 2, 'EM TRATAMENTO', 'DIRECAO', NULL),
+    (12, 'Contrato de manutencao concluido', 'CONTRATO', 3, 'VALIDADO', 'TI', 'ARQ-2026-012');
+
+INSERT INTO [SGD].FATURA
+    (DOCUMENTO_ID, NIPC_VENDEDOR, NIPC_COMPRADOR, DATA_FATURA, VALOR_TOTAL)
+    VALUES
+    (1, '501234567', '509876543', '2026-01-15', 1250.00),
+    (9, '502345678', '509876543', '2026-02-10', 320.50);
+
+INSERT INTO [SGD].CERTIDAO
+    (DOCUMENTO_ID, NOME_CERTIDAO, DATA_EXPIRACAO)
+    VALUES
+    (2, 'Certidao de habilitacao', '2027-12-31'),
+    (10, 'Certidao de regularidade fiscal', '2027-06-30');
+
+INSERT INTO [SGD].HISTORICO_ESTADO
+    (HISTORICO_ID, DOCUMENTO_ID, ESTADO, UTILIZADOR_ID, DATA_HORA, OBSERVACAO)
+    VALUES
+    (1, 1, 'RECEBIDO', 2, DATEADD(MINUTE, -50, GETDATE()), 'Documento recebido pelo canal de email.'),
+    (2, 1, 'EM TRATAMENTO', 2, DATEADD(MINUTE, -40, GETDATE()), 'Analise da fatura iniciada.'),
+    (3, 1, 'VALIDADO', 2, DATEADD(MINUTE, -30, GETDATE()), 'Dados e valores da fatura validados.'),
+    (4, 1, 'NOTIFICADO', 2, DATEADD(MINUTE, -20, GETDATE()), 'Interessado notificado da validacao.'),
+    (5, 1, 'ARQUIVADO', 2, DATEADD(MINUTE, -10, GETDATE()), 'Workflow concluido e documento arquivado.');
+
+--Etapa 2 (Parte 3) - Consultas SQL
+
+SELECT DOCUMENTO_ID, DESCRICAO, TIPO, ESTADO, UNIDADE_ORGANICA
+FROM [SGD].DOCUMENTO
+WHERE UNIDADE_ORGANICA = 'RECURSOS HUMANOS';
+
+SELECT DOCUMENTO_ID, DESCRICAO, TIPO, ESTADO, UNIDADE_ORGANICA
+FROM [SGD].DOCUMENTO
+WHERE ESTADO = 'ARQUIVADO' AND UNIDADE_ORGANICA = 'FINANCEIRO';
+
+DECLARE @DOCUMENTO_ID INT = 1;
+
+SELECT
+    D.DOCUMENTO_ID,
+    D.DESCRICAO,
+    H.DATA_HORA,
+    H.ESTADO AS ESTADO_DO_WORKFLOW,
+    U.NOME AS RESPONSAVEL,
+    H.OBSERVACAO
+FROM [SGD].DOCUMENTO AS D
+INNER JOIN [SGD].HISTORICO_ESTADO AS H
+    ON H.DOCUMENTO_ID = D.DOCUMENTO_ID
+INNER JOIN [SGD].UTILIZADOR AS U
+    ON U.UTILIZADOR_ID = H.UTILIZADOR_ID
+WHERE D.DOCUMENTO_ID = @DOCUMENTO_ID
+ORDER BY H.DATA_HORA, H.HISTORICO_ID;
 
